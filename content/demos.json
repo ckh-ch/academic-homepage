@@ -5,7 +5,8 @@
       "titleEn": "Knowledge Graph Explorer",
       "text": "通过交互式图谱检索实体关系与知识路径。",
       "textEn": "Explore entities, relations and paths in a graph.",
-      "image": "/uploads/explorer.svg"
+      "image": "/uploads/explorer.svg",
+      "link": "https://baike.baidu.com/item/%E4%B8%AD%E5%A4%AE%E6%B0%91%E6%97%8F%E5%A4%A7%E5%AD%A6/233356?bst=1797336580.6fdedc57657591d9"
     }
   ]
 }
