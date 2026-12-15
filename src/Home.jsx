@@ -1,0 +1,212 @@
+/** @jsx h */
+/** @jsxFrag Fragment */
+import { h, Fragment } from "preact";
+export const raw =
+  "https://raw.githubusercontent.com/ckh-ch/academic-homepage/main";
+export const bundled = Object.fromEntries(
+  Object.entries(
+    import.meta.glob("../content/*.json", { eager: true, import: "default" }),
+  ).map(([key, v]) => [key.split("/").pop().slice(0, -5), v]),
+);
+export function Home({ data, en, remote = false }) {
+  const p = data.profile;
+  const t = (cn, english) => (en ? english : cn);
+  const tr = (o, k) => (en && o[k + "En"]) || o[k];
+  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+  const url = (s) =>
+    /^https?:\/\//i.test(s)
+      ? s
+      : s?.startsWith("/uploads/")
+        ? (remote ? raw + "/public" : base) + s
+        : undefined;
+  const sections = [
+    ["news", "最新动态", "News"],
+    ["research", "研究方向", "Research"],
+    ["papers", "论文成果", "Publications"],
+    ["projects", "科研项目", "Projects"],
+    ["team", "团队成员", "Team"],
+    ["awards", "荣誉奖励", "Awards"],
+    ["demos", "演示系统", "Demos"],
+    ["join", "招生信息", "Admissions"],
+  ]
+    .map(([id, cn, eng]) => {
+      const items = [...(data[id].items || [])];
+      if (id === "news") items.sort((a, b) => b.date.localeCompare(a.date));
+      if (["papers", "awards"].includes(id))
+        items.sort((a, b) => b.year - a.year);
+      return { id, cn, eng, items };
+    })
+    .filter((s) => s.items.length);
+  return (
+    <>
+      {" "}
+      <header>
+        <div class="wrap bar">
+          <a class="brand" href="#home">
+            <svg
+              width="34"
+              height="36"
+              viewBox="0 0 36 36"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <path d="M2 7Q10 7 18 13Q26 7 34 7V26Q25 26 18 31Q11 26 2 26ZM18 13V31M6 4L18 9L30 4M6 13L14 16M6 18L14 21M22 16L30 13M22 21L30 18"></path>
+            </svg>
+            {tr(p, "name")}
+          </a>
+          <nav id="links">
+            <a class="active" href="#home">
+              {t("首页", "Home")}
+            </a>
+            {sections.map((s) => (
+              <a href={"#" + s.id}>{t(s.cn, s.eng)}</a>
+            ))}
+          </nav>
+          <a id="lang" href={base + t("/en/", "/")}>
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+            >
+              <circle cx="12" cy="12" r="10"></circle>
+              <ellipse cx="12" cy="12" rx="4" ry="10"></ellipse>
+              <path d="M2 12H22"></path>
+            </svg>
+            {t("EN", "中文")}
+          </a>
+          <button
+            id="menu"
+            aria-label={t("导航", "Navigation")}
+            aria-controls="links"
+            aria-expanded="false"
+          >
+            ☰
+          </button>
+        </div>
+      </header>
+      <div class="hero">
+        <div class="wrap profile">
+          {url(p.avatar) && (
+            <img class="portrait" src={url(p.avatar)} alt={tr(p, "name")} />
+          )}
+          <div class="intro">
+            <h1>
+              {tr(p, "name")}
+              <span>{t(p.nameEn, p.name)}</span>
+              {p.sample && <small>{t("示例资料", "Sample profile")}</small>}
+            </h1>
+            <strong>{tr(p, "role")}</strong>
+            <div class="unit">{tr(p, "unit")}</div>
+            <p>{tr(p, "bio")}</p>
+            <div class="contact">
+              <a href={"mailto:" + p.email}>
+                <svg viewBox="0 0 24 24">
+                  <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                  <path d="M3 6L12 13L21 6"></path>
+                </svg>
+                {p.email}
+              </a>
+              {tr(p, "office") && (
+                <span>
+                  <svg viewBox="0 0 24 24">
+                    <>
+                      <path d="M12 22S4 14 4 9a8 8 0 1 1 16 0Q20 14 12 22Z" />
+                      <circle cx="12" cy="9" r="3" />
+                    </>
+                  </svg>
+                  {tr(p, "office")}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      <main class="wrap">
+        {sections.map(({ id, cn, eng, items }) => (
+          <section id={id}>
+            <h2>
+              {t(cn, eng)} <span>{t(eng, cn)}</span>
+            </h2>
+            <div class="entries">
+              {items.map((item, i) => (
+                <>
+                  {id === "papers" && item.year !== items[i - 1]?.year && (
+                    <h3>{item.year}</h3>
+                  )}
+                  <article hidden={id === "news" && i >= 4}>
+                    {id === "news" && (
+                      <>
+                        <time>
+                          {item.date.slice(0, 10).replaceAll("-", ".")}
+                        </time>
+                        <b>{tr(item, "tag")}</b>
+                      </>
+                    )}
+                    {url(item.image) && (
+                      <img src={url(item.image)} alt={tr(item, "title")} />
+                    )}
+                    <div>
+                      {id === "awards" && <time>{item.year}　</time>}
+                      {url(item.link) ? (
+                        <a href={url(item.link)}>{tr(item, "title")} ↗</a>
+                      ) : (
+                        <strong>{tr(item, "title")}</strong>
+                      )}
+                      {id === "papers" && (
+                        <p>
+                          {item.authors} · <em>{item.venue}</em>
+                        </p>
+                      )}
+                      {id === "projects" && (
+                        <p>
+                          {tr(item, "source")} · {item.period}
+                        </p>
+                      )}
+                      {["text", "level", "role"].map(
+                        (k) => tr(item, k) && <p>{tr(item, k)}</p>,
+                      )}
+                      {[
+                        ["paper", t("论文", "Paper")],
+                        ["pdf", "PDF"],
+                        ["code", t("代码", "Code")],
+                      ].map(
+                        ([k, label]) =>
+                          url(item[k]) && (
+                            <a class="resource" href={url(item[k])}>
+                              {label} ↗
+                            </a>
+                          ),
+                      )}
+                    </div>
+                  </article>
+                </>
+              ))}
+            </div>
+            {id === "news" && items.length > 4 && (
+              <button
+                id="more"
+                aria-expanded="false"
+                data-hide={t("收起 ↑", "Collapse ↑")}
+                data-show={t("全部动态 →", "All news →")}
+              >
+                {t("全部动态 →", "All news →")}
+              </button>
+            )}
+            {id === "join" && <a href={"mailto:" + p.email}>{p.email} ↗</a>}
+          </section>
+        ))}
+      </main>
+      <footer>
+        <div class="wrap">
+          © {new Date().getFullYear()}
+          {tr(p, "name")} · {tr(p, "unit")}
+          <a href="#home">{t("返回顶部", "Back to top")} ↑</a>
+        </div>
+      </footer>
+    </>
+  );
+}

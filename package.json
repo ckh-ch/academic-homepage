@@ -6,7 +6,9 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "astro": "^5.18.2"
+    "astro": "^5.18.2",
+    "preact": "^10.29.8",
+    "preact-render-to-string": "^6.8.4"
   },
   "devDependencies": {
     "prettier": "^3.10.3",
