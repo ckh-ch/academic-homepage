@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "title": "林知远",
+      "titleEn": "Zhiyuan Lin",
+      "role": "教师",
+      "roleEn": "Faculty"
+    },
+    {
+      "title": "张宇",
+      "titleEn": "Yu Zhang",
+      "role": "博士研究生",
+      "roleEn": "PhD Student"
+    },
+    {
+      "title": "陈敏",
+      "titleEn": "Min Chen",
+      "role": "硕士研究生",
+      "roleEn": "Master’s Student"
+    },
+    {
+      "title": "李华",
+      "titleEn": "Hua Li",
+      "role": "毕业生",
+      "roleEn": "Alumni"
+    }
+  ]
+}

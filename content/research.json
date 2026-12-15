@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "title": "大语言模型",
+      "titleEn": "Large Language Models",
+      "text": "研究语言模型的推理能力、知识增强与可信评测。",
+      "textEn": "Reasoning, knowledge augmentation and evaluation.",
+      "image": "/uploads/model.svg"
+    },
+    {
+      "title": "知识图谱",
+      "titleEn": "Knowledge Graphs",
+      "text": "探索开放环境下的知识抽取、融合与图谱推理。",
+      "textEn": "Knowledge extraction, integration and graph reasoning.",
+      "image": "/uploads/graph.svg"
+    },
+    {
+      "title": "多模态学习",
+      "titleEn": "Multimodal Learning",
+      "text": "研究图像、文本等多源信息的语义理解与对齐。",
+      "textEn": "Alignment and understanding across images and text.",
+      "image": "/uploads/multi.svg"
+    }
+  ]
+}

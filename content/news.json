@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "date": "2026-11-18",
+      "tag": "论文",
+      "tagEn": "Paper",
+      "title": "两篇关于大语言模型推理的论文被 EMNLP 2026 录用",
+      "titleEn": "Two papers on language model reasoning accepted at EMNLP 2026"
+    },
+    {
+      "date": "2026-09-06",
+      "tag": "团队",
+      "tagEn": "Team",
+      "title": "欢迎新一届博士生和硕士生加入课题组！",
+      "titleEn": "Welcome to our new graduate students!"
+    },
+    {
+      "date": "2026-07-22",
+      "tag": "会议",
+      "tagEn": "Talk",
+      "title": "受邀在自然语言处理学术会议上作特邀报告",
+      "titleEn": "Invited talk at the Natural Language Processing Conference"
+    },
+    {
+      "date": "2026-05-12",
+      "tag": "获奖",
+      "tagEn": "Award",
+      "title": "团队获得校级优秀科研成果一等奖",
+      "titleEn": "University Research Excellence Award, First Prize"
+    },
+    {
+      "date": "2025-09-01",
+      "tag": "项目",
+      "tagEn": "Project",
+      "title": "跨模态知识建模项目正式启动",
+      "titleEn": "Cross-modal knowledge project launched"
+    }
+  ]
+}

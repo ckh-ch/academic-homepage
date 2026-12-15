@@ -1,0 +1,353 @@
+media:
+  input: public/uploads
+  output: /uploads
+content:
+  - name: profile
+    label: 个人主页
+    type: file
+    path: content/profile.json
+    fields:
+      - name: sample
+        label: 显示示例标识
+        type: boolean
+        required: false
+      - name: name
+        label: 姓名
+        type: string
+        required: true
+      - name: nameEn
+        label: 姓名（英文）
+        type: string
+        required: true
+      - name: avatar
+        label: 头像
+        type: image
+        required: false
+      - name: role
+        label: 职称或身份
+        type: string
+        required: true
+      - name: roleEn
+        label: 职称或身份（英文）
+        type: string
+        required: true
+      - name: unit
+        label: 单位
+        type: string
+        required: true
+      - name: unitEn
+        label: 单位（英文）
+        type: string
+        required: true
+      - name: bio
+        label: 个人简介
+        type: text
+        required: true
+      - name: bioEn
+        label: 个人简介（英文）
+        type: text
+        required: true
+      - name: email
+        label: 联系邮箱
+        type: string
+        required: true
+      - name: office
+        label: 办公室
+        type: string
+        required: false
+      - name: officeEn
+        label: 办公室（英文）
+        type: string
+        required: false
+  - name: news
+    label: 最新动态
+    type: file
+    path: content/news.json
+    fields:
+      - name: items
+        label: 最新动态
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: date
+            label: 日期
+            type: date
+            required: true
+          - name: tag
+            label: 类别
+            type: string
+            required: true
+          - name: tagEn
+            label: 类别（英文）
+            type: string
+            required: true
+          - name: title
+            label: 名称或标题
+            type: string
+            required: true
+          - name: titleEn
+            label: 名称或标题（英文）
+            type: string
+            required: true
+          - name: link
+            label: 访问链接
+            type: string
+            required: false
+  - name: research
+    label: 研究方向
+    type: file
+    path: content/research.json
+    fields:
+      - name: items
+        label: 研究方向
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: title
+            label: 名称或标题
+            type: string
+            required: true
+          - name: titleEn
+            label: 名称或标题（英文）
+            type: string
+            required: true
+          - name: text
+            label: 介绍
+            type: text
+            required: true
+          - name: textEn
+            label: 介绍（英文）
+            type: text
+            required: true
+          - name: image
+            label: 配图
+            type: image
+            required: false
+  - name: papers
+    label: 论文成果
+    type: file
+    path: content/papers.json
+    fields:
+      - name: items
+        label: 论文成果
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: year
+            label: 年份
+            type: string
+            required: true
+          - name: title
+            label: 名称或标题
+            type: string
+            required: true
+          - name: titleEn
+            label: 名称或标题（英文）
+            type: string
+            required: true
+          - name: authors
+            label: 作者
+            type: string
+            required: true
+          - name: venue
+            label: 期刊或会议
+            type: string
+            required: true
+          - name: paper
+            label: 论文网址
+            type: string
+            required: false
+          - name: pdf
+            label: 论文 PDF
+            type: file
+            required: false
+          - name: code
+            label: 代码网址
+            type: string
+            required: false
+  - name: projects
+    label: 科研项目
+    type: file
+    path: content/projects.json
+    fields:
+      - name: items
+        label: 科研项目
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: title
+            label: 名称或标题
+            type: string
+            required: true
+          - name: titleEn
+            label: 名称或标题（英文）
+            type: string
+            required: true
+          - name: period
+            label: 起止时间
+            type: string
+            required: true
+          - name: source
+            label: 项目来源
+            type: string
+            required: true
+          - name: sourceEn
+            label: 项目来源（英文）
+            type: string
+            required: true
+          - name: text
+            label: 介绍
+            type: text
+            required: true
+          - name: textEn
+            label: 介绍（英文）
+            type: text
+            required: true
+  - name: team
+    label: 团队成员
+    type: file
+    path: content/team.json
+    fields:
+      - name: items
+        label: 团队成员
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: title
+            label: 名称或标题
+            type: string
+            required: true
+          - name: titleEn
+            label: 名称或标题（英文）
+            type: string
+            required: true
+          - name: role
+            label: 职称或身份
+            type: string
+            required: true
+          - name: roleEn
+            label: 职称或身份（英文）
+            type: string
+            required: true
+          - name: image
+            label: 配图
+            type: image
+            required: false
+  - name: awards
+    label: 荣誉奖励
+    type: file
+    path: content/awards.json
+    fields:
+      - name: items
+        label: 荣誉奖励
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: title
+            label: 名称或标题
+            type: string
+            required: true
+          - name: titleEn
+            label: 名称或标题（英文）
+            type: string
+            required: true
+          - name: year
+            label: 年份
+            type: string
+            required: true
+          - name: level
+            label: 奖励等级
+            type: string
+            required: true
+          - name: levelEn
+            label: 奖励等级（英文）
+            type: string
+            required: true
+  - name: demos
+    label: 演示系统
+    type: file
+    path: content/demos.json
+    fields:
+      - name: items
+        label: 演示系统
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: title
+            label: 名称或标题
+            type: string
+            required: true
+          - name: titleEn
+            label: 名称或标题（英文）
+            type: string
+            required: true
+          - name: text
+            label: 介绍
+            type: text
+            required: true
+          - name: textEn
+            label: 介绍（英文）
+            type: text
+            required: true
+          - name: image
+            label: 配图
+            type: image
+            required: false
+          - name: paper
+            label: 论文网址
+            type: string
+            required: false
+          - name: link
+            label: 访问链接
+            type: string
+            required: false
+  - name: join
+    label: 招生信息
+    type: file
+    path: content/join.json
+    fields:
+      - name: items
+        label: 招生信息
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: title
+            label: 名称或标题
+            type: string
+            required: true
+          - name: titleEn
+            label: 名称或标题（英文）
+            type: string
+            required: true
+          - name: text
+            label: 介绍
+            type: text
+            required: true
+          - name: textEn
+            label: 介绍（英文）
+            type: text
+            required: true

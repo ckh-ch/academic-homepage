@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "year": "2026",
+      "title": "Evidence-aware Reasoning for Language Models",
+      "titleEn": "Evidence-aware Reasoning for Language Models",
+      "authors": "Y. Zhang, Z. Lin",
+      "venue": "EMNLP 2026"
+    },
+    {
+      "year": "2026",
+      "title": "Learning to Verify Multi-step Inference",
+      "titleEn": "Learning to Verify Multi-step Inference",
+      "authors": "M. Chen, Z. Lin",
+      "venue": "EMNLP 2026"
+    },
+    {
+      "year": "2025",
+      "title": "Graph Alignment across Modalities",
+      "titleEn": "Graph Alignment across Modalities",
+      "authors": "Z. Lin, H. Li",
+      "venue": "ACL 2025"
+    }
+  ]
+}

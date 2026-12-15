@@ -1,0 +1,11 @@
+{
+  "items": [
+    {
+      "title": "知识图谱探索系统",
+      "titleEn": "Knowledge Graph Explorer",
+      "text": "通过交互式图谱检索实体关系与知识路径。",
+      "textEn": "Explore entities, relations and paths in a graph.",
+      "image": "/uploads/explorer.svg"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "sample": true,
+  "name": "林知远",
+  "nameEn": "Zhiyuan Lin",
+  "avatar": "/uploads/lin.svg",
+  "role": "教授 · 博士生导师",
+  "roleEn": "Professor · PhD Supervisor",
+  "unit": "明川大学计算机科学与技术学院",
+  "unitEn": "School of Computer Science, Mingchuan University",
+  "bio": "主要从事自然语言处理与人工智能研究，关注大语言模型、知识图谱与多模态学习，致力于构建可靠、可解释的智能系统。",
+  "bioEn": "My research in natural language processing and AI explores large language models, knowledge graphs and multimodal learning for reliable, interpretable systems.",
+  "email": "zylin@example.edu",
+  "office": "信息楼 A 座 508 室",
+  "officeEn": "Information Building A, Room 508"
+}
