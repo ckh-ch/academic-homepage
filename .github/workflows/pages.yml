@@ -1,7 +1,6 @@
 name: Publish academic site
 on:
   push:
-    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: '7,22,37,52 * * * *'
@@ -11,10 +10,11 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   check:
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     outputs:
       publish: ${{ steps.compare.outputs.publish }}
