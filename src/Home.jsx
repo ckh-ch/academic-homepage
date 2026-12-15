@@ -6,7 +6,8 @@ export const bundled = Object.fromEntries(
     import.meta.glob("../content/*.json", { eager: true, import: "default" }),
   ).map(([key, v]) => [key.split("/").pop().slice(0, -5), v]),
 );
-export function Home({ data, en }) {
+export const archives = ["news", "papers", "team"];
+export function Home({ data, en, page }) {
   const p = data.profile;
   const t = (cn, english) => (en ? english : cn);
   const tr = (o, k) => (en && o[k + "En"]) || o[k];
@@ -18,8 +19,8 @@ export function Home({ data, en }) {
         ? base + s
         : undefined;
   const sections = [
-    ["news", "最新动态", "News"],
     ["research", "研究方向", "Research"],
+    ["news", "最新动态", "News"],
     ["papers", "论文成果", "Publications"],
     ["projects", "科研项目", "Projects"],
     ["team", "团队成员", "Team"],
@@ -35,12 +36,91 @@ export function Home({ data, en }) {
       return { id, cn, eng, items };
     })
     .filter((s) => s.items.length);
+
+  const route = (key, english = en) =>
+    `${base}/${english ? "en/" : ""}${key ? key + "/" : ""}`;
+  const archive = (key) => archives.includes(key);
+  const link = (key) =>
+    archive(key) ? route(key) : (page ? route("") : "") + "#" + key;
+  const sample = p.sample && <small>{t("示例资料", "Sample profile")}</small>;
+  const entry = (item, id) => (
+    <article>
+      {id === "news" && (
+        <>
+          <time>{item.date.slice(0, 10).replaceAll("-", ".")}</time>
+          <b>{tr(item, "tag")}</b>
+        </>
+      )}
+      {url(item.image) && (
+        <img loading="lazy" src={url(item.image)} alt={tr(item, "title")} />
+      )}
+      <div>
+        {id === "awards" && <time>{item.year}　</time>}
+        {url(item.link) ? (
+          <a href={url(item.link)}>{tr(item, "title")} ↗</a>
+        ) : (
+          <strong>{tr(item, "title")}</strong>
+        )}
+        {id === "papers" && (
+          <p>
+            {item.authors} · <em>{item.venue}</em>
+          </p>
+        )}
+        {id === "projects" && (
+          <p>
+            {tr(item, "source")} · {item.period}
+          </p>
+        )}
+        {["text", "level", "role"].map(
+          (k) => tr(item, k) && <p>{tr(item, k)}</p>,
+        )}
+        {[
+          ["paper", t("论文", "Paper")],
+          ["pdf", "PDF"],
+          ["code", t("代码", "Code")],
+        ].map(
+          ([k, label]) =>
+            url(item[k]) && (
+              <a class="resource" href={url(item[k])}>
+                {label} ↗
+              </a>
+            ),
+        )}
+      </div>
+    </article>
+  );
+  function groups(id, items) {
+    if (id === "papers")
+      return [...new Set(items.map((i) => i.year))].map((year) => [
+        year,
+        items.filter((i) => i.year === year),
+      ]);
+    if (id !== "team") return [["", items]];
+    const labels = [
+      t("教师", "Faculty"),
+      t("在读学生", "Current students"),
+      t("毕业学生", "Alumni"),
+      t("其他成员", "Other members"),
+    ];
+    const lists = labels.map((label) => [label, []]);
+    for (const member of items) {
+      const role = member.role || member.roleEn || "";
+      const group = /毕业|校友|alumn|former|graduated/i.test(role)
+        ? 2
+        : /教师|教授|讲师|研究员|导师|faculty|professor|lecturer/i.test(role)
+          ? 0
+          : /学生|研究生|博士生|硕士生|本科生|在读|student/i.test(role)
+            ? 1
+            : 3;
+      lists[group][1].push(member);
+    }
+    return lists.filter(([, list]) => list.length);
+  }
   return (
     <>
-      {" "}
       <header>
         <div class="wrap bar">
-          <a class="brand" href="#home">
+          <a class="brand" href={link("home")}>
             <svg
               width="34"
               height="36"
@@ -54,14 +134,18 @@ export function Home({ data, en }) {
             {tr(p, "name")}
           </a>
           <nav id="links">
-            <a class="active" href="#home">
+            <a class={!page ? "active" : ""} href={link("home")}>
               {t("首页", "Home")}
             </a>
-            {sections.map((s) => (
-              <a href={"#" + s.id}>{t(s.cn, s.eng)}</a>
-            ))}
+            {sections
+              .filter((s) => s.id !== "news")
+              .map((s) => (
+                <a class={page === s.id ? "active" : ""} href={link(s.id)}>
+                  {t(s.cn, s.eng)}
+                </a>
+              ))}
           </nav>
-          <a id="lang" href={base + t("/en/", "/")}>
+          <a id="lang" href={route(page, !en)}>
             <svg
               width="17"
               height="17"
@@ -86,117 +170,125 @@ export function Home({ data, en }) {
           </button>
         </div>
       </header>
-      <div class="hero">
-        <div class="wrap profile">
-          {url(p.avatar) && (
-            <img class="portrait" src={url(p.avatar)} alt={tr(p, "name")} />
-          )}
-          <div class="intro">
-            <h1>
-              {tr(p, "name")}
-              <span>{t(p.nameEn, p.name)}</span>
-              {p.sample && <small>{t("示例资料", "Sample profile")}</small>}
-            </h1>
-            <strong>{tr(p, "role")}</strong>
-            <div class="unit">{tr(p, "unit")}</div>
-            <p>{tr(p, "bio")}</p>
-            <div class="contact">
-              <a href={"mailto:" + p.email}>
-                <svg viewBox="0 0 24 24">
-                  <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-                  <path d="M3 6L12 13L21 6"></path>
-                </svg>
-                {p.email}
-              </a>
-              {tr(p, "office") && (
-                <span>
+      {!page && (
+        <div class="hero">
+          <div class="wrap profile">
+            {url(p.avatar) && (
+              <img class="portrait" src={url(p.avatar)} alt={tr(p, "name")} />
+            )}
+            <div class="intro">
+              <h1>
+                {tr(p, "name")}
+                <span>{t(p.nameEn, p.name)}</span>
+                {sample}
+              </h1>
+              <strong>{tr(p, "role")}</strong>
+              <div class="unit">{tr(p, "unit")}</div>
+              <p>{tr(p, "bio")}</p>
+              <div class="contact">
+                <a href={"mailto:" + p.email}>
                   <svg viewBox="0 0 24 24">
-                    <>
-                      <path d="M12 22S4 14 4 9a8 8 0 1 1 16 0Q20 14 12 22Z" />
-                      <circle cx="12" cy="9" r="3" />
-                    </>
+                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                    <path d="M3 6L12 13L21 6"></path>
                   </svg>
-                  {tr(p, "office")}
-                </span>
-              )}
+                  {p.email}
+                </a>
+                {tr(p, "office") && (
+                  <span>
+                    <svg viewBox="0 0 24 24">
+                      <>
+                        <path d="M12 22S4 14 4 9a8 8 0 1 1 16 0Q20 14 12 22Z" />
+                        <circle cx="12" cy="9" r="3" />
+                      </>
+                    </svg>
+                    {tr(p, "office")}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      <main class="wrap">
-        {sections.map(({ id, cn, eng, items }) => (
-          <section id={id}>
-            <h2>
-              {t(cn, eng)} <span>{t(eng, cn)}</span>
-            </h2>
-            <div class="entries">
-              {items.map((item, i) => (
-                <>
-                  {id === "papers" && item.year !== items[i - 1]?.year && (
-                    <h3>{item.year}</h3>
+      )}
+
+      <main class="wrap" data-page={page}>
+        {page && (
+          <div class="crumb">
+            <a href={route("")}>← {t("返回首页", "Home")}</a>
+            {sample}
+          </div>
+        )}
+        {sections
+          .filter((s) => !page || s.id === page)
+          .map(({ id, cn, eng, items }) => {
+            const Heading = page ? "h1" : "h2";
+            const limit =
+              {
+                team: 4,
+                news: 3,
+                papers: 3,
+                projects: 1,
+                awards: 1,
+                demos: 1,
+                join: 1,
+              }[id] ?? items.length;
+            const visible = page ? items : items.slice(0, limit);
+            const remaining = !page && !archive(id) && items.length > limit;
+            return (
+              <section id={id}>
+                <div class="heading">
+                  <Heading>
+                    {!page && id === "papers"
+                      ? t("代表论文", "Selected publications")
+                      : t(cn, eng)}{" "}
+                    <span>{t(eng, cn)}</span>
+                  </Heading>
+                  {!page && archive(id) && (
+                    <a
+                      class="all"
+                      href={route(id)}
+                      aria-label={t("查看全部" + cn, "All " + eng)}
+                    >
+                      {t("查看全部", "View all")} →
+                    </a>
                   )}
-                  <article hidden={id === "news" && i >= 4}>
-                    {id === "news" && (
-                      <>
-                        <time>
-                          {item.date.slice(0, 10).replaceAll("-", ".")}
-                        </time>
-                        <b>{tr(item, "tag")}</b>
-                      </>
-                    )}
-                    {url(item.image) && (
-                      <img src={url(item.image)} alt={tr(item, "title")} />
-                    )}
-                    <div>
-                      {id === "awards" && <time>{item.year}　</time>}
-                      {url(item.link) ? (
-                        <a href={url(item.link)}>{tr(item, "title")} ↗</a>
+                </div>
+                {(id === "team" && !page
+                  ? [["", visible]]
+                  : groups(id, visible)
+                ).map(([label, list]) => (
+                  <>
+                    {label &&
+                      (page ? (
+                        <h2 class="group">{label}</h2>
                       ) : (
-                        <strong>{tr(item, "title")}</strong>
-                      )}
-                      {id === "papers" && (
-                        <p>
-                          {item.authors} · <em>{item.venue}</em>
-                        </p>
-                      )}
-                      {id === "projects" && (
-                        <p>
-                          {tr(item, "source")} · {item.period}
-                        </p>
-                      )}
-                      {["text", "level", "role"].map(
-                        (k) => tr(item, k) && <p>{tr(item, k)}</p>,
-                      )}
-                      {[
-                        ["paper", t("论文", "Paper")],
-                        ["pdf", "PDF"],
-                        ["code", t("代码", "Code")],
-                      ].map(
-                        ([k, label]) =>
-                          url(item[k]) && (
-                            <a class="resource" href={url(item[k])}>
-                              {label} ↗
-                            </a>
-                          ),
-                      )}
+                        <h3 class="group">{label}</h3>
+                      ))}
+                    <div class="entries">
+                      {list.map((item) => entry(item, id))}
                     </div>
-                  </article>
-                </>
-              ))}
-            </div>
-            {id === "news" && items.length > 4 && (
-              <button
-                id="more"
-                aria-expanded="false"
-                data-hide={t("收起 ↑", "Collapse ↑")}
-                data-show={t("全部动态 →", "All news →")}
-              >
-                {t("全部动态 →", "All news →")}
-              </button>
-            )}
-            {id === "join" && <a href={"mailto:" + p.email}>{p.email} ↗</a>}
-          </section>
-        ))}
+                  </>
+                ))}
+                {remaining && (
+                  <details>
+                    <summary>
+                      {t("查看全部", "View all")} ({items.length})
+                    </summary>
+                    <div class="entries">
+                      {items.slice(limit).map((item) => entry(item, id))}
+                    </div>
+                  </details>
+                )}
+                {id === "join" && (
+                  <a class="all" href={"mailto:" + p.email}>
+                    {p.email} ↗
+                  </a>
+                )}
+              </section>
+            );
+          })}
+        {page && !sections.some((s) => s.id === page) && (
+          <p>{t("暂无内容", "No entries yet")}</p>
+        )}
       </main>
       <footer>
         <div class="wrap">

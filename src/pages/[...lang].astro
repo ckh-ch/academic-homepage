@@ -2,15 +2,27 @@
 import "../style.css";
 import profile from "../../content/profile.json";
 export function getStaticPaths() {
-  return [{ params: { lang: undefined } }, { params: { lang: "en" } }];
+  return [false, true].flatMap((en) =>
+    ["", ...archives].map((page) => ({
+      params: {
+        lang: [en ? "en" : "", page].filter(Boolean).join("/") || undefined,
+      },
+      props: { page, en },
+    })),
+  );
 }
-const en = Astro.params.lang === "en";
+const { en, page } = Astro.props;
+const titles: Record<string, string[]> = {
+  news: ["最新动态", "News"],
+  papers: ["论文成果", "Publications"],
+  team: ["团队成员", "Team"],
+};
 const t = (cn, english) => (en ? english : cn);
 const tr = (o, k) => (en && o[k + "En"]) || o[k];
-import { Home, bundled } from "../Home.jsx";
+import { Home, bundled, archives } from "../Home.jsx";
 import { h } from "preact";
 import renderToString from "preact-render-to-string";
-const html = renderToString(h(Home, { data: bundled, en }));
+const html = renderToString(h(Home, { data: bundled, en, page }));
 const p = profile;
 ---
 
@@ -21,7 +33,9 @@ const p = profile;
       name="viewport"
       content="width=device-width,initial-scale=1"
     /><title>
-      {tr(p, "name")} · {t("个人学术主页", "Academic Homepage")}
+      {tr(p, "name")} · {
+        page ? titles[page][Number(en)] : t("个人学术主页", "Academic Homepage")
+      }
     </title><meta name="description" content={tr(p, "bio")} /></head
   >
   <body id="home">
@@ -43,15 +57,7 @@ const p = profile;
         };
         const lang = document.querySelector<HTMLAnchorElement>("#lang")!;
         lang.addEventListener("click", () => (lang.hash = location.hash));
-        const more = document.querySelector<HTMLButtonElement>("#more");
-        more?.addEventListener("click", () => {
-          const open = more.getAttribute("aria-expanded") === "true";
-          document
-            .querySelectorAll<HTMLElement>("#news article:nth-child(n+5)")
-            .forEach((el) => (el.hidden = open));
-          more.setAttribute("aria-expanded", String(!open));
-          more.textContent = (open ? more.dataset.show : more.dataset.hide)!;
-        });
+        if (document.querySelector("main")?.dataset.page) return;
         function highlight() {
           let current = "home";
           for (const section of document.querySelectorAll("section"))
