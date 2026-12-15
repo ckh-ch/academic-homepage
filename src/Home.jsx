@@ -20,8 +20,8 @@ export function Home({ data, en, page }) {
         : undefined;
   const sections = [
     ["research", "研究方向", "Research"],
-    ["news", "最新动态", "News"],
     ["papers", "论文成果", "Publications"],
+    ["news", "最新动态", "News"],
     ["projects", "科研项目", "Projects"],
     ["team", "团队成员", "Team"],
     ["awards", "荣誉奖励", "Awards"],
@@ -43,6 +43,29 @@ export function Home({ data, en, page }) {
   const link = (key) =>
     archive(key) ? route(key) : (page ? route("") : "") + "#" + key;
   const sample = p.sample && <small>{t("示例资料", "Sample profile")}</small>;
+  const image = (src, title, cls = "") =>
+    url(src) && (
+      <a
+        class={"preview " + cls}
+        href={url(src)}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={t("放大查看", "Enlarge") + " " + title}
+      >
+        <img loading={cls ? "eager" : "lazy"} src={url(src)} alt={title} />
+      </a>
+    );
+  const primary = ["research", "papers", "news", "team"];
+  const secondary = sections.filter((s) => !primary.includes(s.id));
+  const navItem = (s) => (
+    <a
+      data-section={s.id}
+      class={page === s.id ? "active" : ""}
+      href={link(s.id)}
+    >
+      {t(s.cn, s.eng)}
+    </a>
+  );
   function entryTitle(item, id) {
     const href =
       id === "papers" ? url(item.paper) || url(item.pdf) : url(item.link);
@@ -63,27 +86,14 @@ export function Home({ data, en, page }) {
           <b>{tr(item, "tag")}</b>
         </>
       )}
-      {url(item.image) &&
-        (id === "team" ? (
-          <a
-            class="member-photo"
-            href={url(item.image)}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${tr(item, "title")} · ${t("在新标签页查看原图", "Open full image in a new tab")}`}
-          >
-            <img loading="lazy" src={url(item.image)} alt={tr(item, "title")} />
-            <span>{t("查看原图", "Full image")} ↗</span>
-          </a>
-        ) : (
-          <img loading="lazy" src={url(item.image)} alt={tr(item, "title")} />
-        ))}
+      {image(item.image, tr(item, "title"))}
+      {id === "awards" && <time>{item.year}</time>}
       <div>
-        {id === "awards" && <time>{item.year}　</time>}
         {entryTitle(item, id)}
         {id === "papers" && (
           <p>
             {item.authors} · <em>{item.venue}</em>
+            {!page && !item.venue?.includes(item.year) && ` · ${item.year}`}
           </p>
         )}
         {id === "projects" && (
@@ -95,7 +105,11 @@ export function Home({ data, en, page }) {
           (k) => tr(item, k) && <p>{tr(item, k)}</p>,
         )}
         {[
-          ["paper", t("论文", "Paper")],
+          [
+            "paper",
+            id === "demos" ? t("查看论文", "Read paper") : t("论文", "Paper"),
+          ],
+          ...(id === "demos" ? [["link", t("访问系统", "Open demo")]] : []),
           ["pdf", "PDF"],
           ["code", t("代码", "Code")],
         ].map(
@@ -137,7 +151,10 @@ export function Home({ data, en, page }) {
           : /学生|研究生|博士生|硕士生|本科生|在读|student/i.test(role)
             ? 1
             : 3;
-      lists[group][1].push(member);
+      const chosen = ["教师", "在读学生", "毕业学生", "其他成员"].indexOf(
+        member.category,
+      );
+      lists[chosen < 0 ? group : chosen][1].push(member);
     }
     return lists.filter(([, list]) => list.length);
   }
@@ -146,43 +163,28 @@ export function Home({ data, en, page }) {
       <header>
         <div class="wrap bar">
           <a class="brand" href={link("home")}>
-            <svg
-              width="34"
-              height="36"
-              viewBox="0 0 36 36"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-            >
-              <path d="M2 7Q10 7 18 13Q26 7 34 7V26Q25 26 18 31Q11 26 2 26ZM18 13V31M6 4L18 9L30 4M6 13L14 16M6 18L14 21M22 16L30 13M22 21L30 18"></path>
-            </svg>
             {tr(p, "name")}
           </a>
           <nav id="links">
-            <a class={!page ? "active" : ""} href={link("home")}>
+            <a
+              data-section="home"
+              class={page ? "" : "active"}
+              href={link("home")}
+            >
               {t("首页", "Home")}
             </a>
-            {sections
-              .filter((s) => s.id !== "news")
-              .map((s) => (
-                <a class={page === s.id ? "active" : ""} href={link(s.id)}>
-                  {t(s.cn, s.eng)}
-                </a>
-              ))}
+            {primary
+              .map((key) => sections.find((s) => s.id === key))
+              .filter(Boolean)
+              .map(navItem)}
+            {secondary.length > 0 && (
+              <details id="extra">
+                <summary>{t("更多", "More")} ⌄</summary>
+                <div>{secondary.map(navItem)}</div>
+              </details>
+            )}
           </nav>
           <a id="lang" href={route(page, !en)}>
-            <svg
-              width="17"
-              height="17"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-            >
-              <circle cx="12" cy="12" r="10"></circle>
-              <ellipse cx="12" cy="12" rx="4" ry="10"></ellipse>
-              <path d="M2 12H22"></path>
-            </svg>
             {t("EN", "中文")}
           </a>
           <button
@@ -198,9 +200,7 @@ export function Home({ data, en, page }) {
       {!page && (
         <div class="hero">
           <div class="wrap profile">
-            {url(p.avatar) && (
-              <img class="portrait" src={url(p.avatar)} alt={tr(p, "name")} />
-            )}
+            {image(p.avatar, tr(p, "name"), "portrait")}
             <div class="intro">
               <h1>
                 {tr(p, "name")}
@@ -208,7 +208,7 @@ export function Home({ data, en, page }) {
                 {sample}
               </h1>
               <strong>{tr(p, "role")}</strong>
-              <div class="unit">{tr(p, "unit")}</div>
+              <span class="unit">{tr(p, "unit")}</span>
               <p>{tr(p, "bio")}</p>
               <div class="contact">
                 <a href={"mailto:" + p.email}>
@@ -228,6 +228,23 @@ export function Home({ data, en, page }) {
                     </svg>
                     {tr(p, "office")}
                   </span>
+                )}
+                {[
+                  ["scholar", "Google Scholar"],
+                  ["github", "GitHub"],
+                  ["orcid", "ORCID"],
+                  ["cv", t("个人简历", "CV")],
+                ].map(
+                  ([k, label]) =>
+                    url(p[k]) && (
+                      <a
+                        href={url(p[k])}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {label} ↗
+                      </a>
+                    ),
                 )}
               </div>
             </div>
@@ -256,7 +273,11 @@ export function Home({ data, en, page }) {
                 demos: 1,
                 join: 1,
               }[id] ?? items.length;
-            const visible = page ? items : items.slice(0, limit);
+            const selected =
+              id === "papers" ? items.filter((i) => i.featured) : [];
+            const visible = page
+              ? items
+              : (selected.length ? selected : items).slice(0, limit);
             const remaining = !page && !archive(id) && items.length > limit;
             return (
               <section id={id}>
@@ -265,7 +286,6 @@ export function Home({ data, en, page }) {
                     {!page && id === "papers"
                       ? t("代表论文", "Selected publications")
                       : t(cn, eng)}{" "}
-                    <span>{t(eng, cn)}</span>
                   </Heading>
                   {!page && archive(id) && (
                     <a
@@ -277,7 +297,7 @@ export function Home({ data, en, page }) {
                     </a>
                   )}
                 </div>
-                {(id === "team" && !page
+                {(["team", "papers"].includes(id) && !page
                   ? [["", visible]]
                   : groups(id, visible)
                 ).map(([label, list]) => (

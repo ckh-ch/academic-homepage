@@ -59,6 +59,10 @@ content:
         label: 办公室（英文）
         type: string
         required: false
+      - { name: scholar, label: Google Scholar 网址, type: string, required: false }
+      - { name: github, label: GitHub 网址, type: string, required: false }
+      - { name: orcid, label: ORCID 网址, type: string, required: false }
+      - { name: cv, label: 个人简历 PDF, type: file, required: false }
   - name: news
     label: 最新动态
     type: file
@@ -154,6 +158,7 @@ content:
             label: 名称或标题（英文）
             type: string
             required: true
+          - { name: featured, label: 首页代表论文（最多展示三篇）, type: boolean, required: false }
           - name: authors
             label: 作者
             type: string
@@ -236,6 +241,12 @@ content:
             label: 名称或标题（英文）
             type: string
             required: true
+          - name: category
+            label: 成员分类（不选则按身份自动判断）
+            type: select
+            required: false
+            options:
+              values: [教师, 在读学生, 毕业学生, 其他成员]
           - name: role
             label: 职称或身份
             type: string

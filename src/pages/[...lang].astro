@@ -40,46 +40,65 @@ const p = profile;
   >
   <body id="home">
     <div id="site" set:html={html} />
+    <dialog aria-label={t("图片预览", "Image preview")}>
+      <div class="stage"><img alt="" /></div>
+      <div class="tools">
+        <button id="less" aria-label={t("缩小", "Zoom out")}>−</button>
+        <button id="reset">{t("还原", "Reset")}</button>
+        <button id="plus" aria-label={t("放大", "Zoom in")}>+</button>
+        <button id="close" aria-label={t("关闭", "Close")}>×</button>
+      </div>
+    </dialog>
     <script>
-      function bind() {
-        const nav = document.querySelector("nav")!,
-          menu = document.querySelector("#menu")!;
-        function toggle(open: boolean) {
-          nav.classList.toggle("open", open);
-          menu.setAttribute("aria-expanded", String(open));
-        }
-        menu.addEventListener("click", () =>
-          toggle(!nav.classList.contains("open")),
-        );
-        nav.addEventListener("click", () => toggle(false));
-        document.onkeydown = (e) => {
-          if (e.key === "Escape") toggle(false);
-        };
-        const lang = document.querySelector<HTMLAnchorElement>("#lang")!;
-        lang.addEventListener("click", () => (lang.hash = location.hash));
-        if (document.querySelector("main")?.dataset.page) return;
+      import "../viewer.js";
+      const nav = document.querySelector("nav")!,
+        menu = document.querySelector("#menu")!,
+        extra = document.querySelector<HTMLDetailsElement>("#extra");
+      function toggle(open: boolean) {
+        nav.classList.toggle("open", open);
+        menu.setAttribute("aria-expanded", String(open));
+        if (!open && extra) extra.open = false;
+      }
+      menu.addEventListener("click", () =>
+        toggle(!nav.classList.contains("open")),
+      );
+      document.addEventListener("click", (e) => {
+        const el = e.target as Element;
+        if (!el.closest("#menu,#extra summary")) toggle(false);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") toggle(false);
+      });
+      const lang = document.querySelector<HTMLAnchorElement>("#lang")!;
+      lang.addEventListener("click", () => (lang.hash = location.hash));
+      if (!document.querySelector("main")?.dataset.page) {
+        const sections = [...document.querySelectorAll("section")];
         function highlight() {
           let current = "home";
-          for (const section of document.querySelectorAll("section"))
-            if (section.getBoundingClientRect().top < 120) current = section.id;
-          const target = document.getElementById(location.hash.slice(1));
+          for (const s of sections)
+            if (s.getBoundingClientRect().top <= 110) current = s.id;
+          const target = sections.find((s) => "#" + s.id === location.hash);
           if (
             target &&
             target.getBoundingClientRect().top >= 60 &&
             target.getBoundingClientRect().top < innerHeight
           )
             current = target.id;
+          else if (
+            innerHeight + scrollY >=
+              document.documentElement.scrollHeight - 1 &&
+            sections.length
+          )
+            current = sections[sections.length - 1].id;
           nav
             .querySelectorAll("a")
             .forEach((a) =>
-              a.classList.toggle("active", a.hash === "#" + current),
+              a.classList.toggle("active", a.dataset.section === current),
             );
         }
-        window.onscroll = highlight;
-        window.onhashchange = highlight;
+        window.addEventListener("scroll", highlight);
+        window.addEventListener("hashchange", highlight);
         highlight();
       }
-      bind();
-    </script></body
-  >
+    </script></body>
 </html>
