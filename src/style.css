@@ -66,14 +66,9 @@ footer .wrap,
   gap: 24px;
 }
 .bar {
+  justify-content: center;
   min-height: 64px;
   font-size: 15px;
-}
-.brand {
-  margin-right: auto;
-  color: inherit;
-  font-size: 19px;
-  font-weight: 650;
 }
 nav a,
 #extra summary {
@@ -337,6 +332,10 @@ footer {
   }
   .bar {
     gap: 12px;
+  }
+  #lang {
+    border-left: 0;
+    padding-left: 0;
   }
   nav {
     display: none;

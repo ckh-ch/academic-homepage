@@ -162,9 +162,6 @@ export function Home({ data, en, page }) {
     <>
       <header>
         <div class="wrap bar">
-          <a class="brand" href={link("home")}>
-            {tr(p, "name")}
-          </a>
           <nav id="links">
             <a
               data-section="home"
