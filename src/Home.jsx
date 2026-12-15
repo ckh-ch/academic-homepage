@@ -1,14 +1,12 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 import { h, Fragment } from "preact";
-export const raw =
-  "https://raw.githubusercontent.com/ckh-ch/academic-homepage/main";
 export const bundled = Object.fromEntries(
   Object.entries(
     import.meta.glob("../content/*.json", { eager: true, import: "default" }),
   ).map(([key, v]) => [key.split("/").pop().slice(0, -5), v]),
 );
-export function Home({ data, en, remote = false }) {
+export function Home({ data, en }) {
   const p = data.profile;
   const t = (cn, english) => (en ? english : cn);
   const tr = (o, k) => (en && o[k + "En"]) || o[k];
@@ -17,7 +15,7 @@ export function Home({ data, en, remote = false }) {
     /^https?:\/\//i.test(s)
       ? s
       : s?.startsWith("/uploads/")
-        ? (remote ? raw + "/public" : base) + s
+        ? base + s
         : undefined;
   const sections = [
     ["news", "最新动态", "News"],

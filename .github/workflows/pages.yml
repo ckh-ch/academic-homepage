@@ -2,42 +2,17 @@ name: Publish academic site
 on:
   push:
   workflow_dispatch:
-  schedule:
-    - cron: '7,22,37,52 * * * *'
 permissions:
   actions: read
   contents: read
-  deployments: read
   pages: write
   id-token: write
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  check:
-    if: github.ref_name == github.event.repository.default_branch
-    runs-on: ubuntu-latest
-    outputs:
-      publish: ${{ steps.compare.outputs.publish }}
-    steps:
-      - id: compare
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ENABLED: ${{ vars.PAGES_ENABLED }}
-        run: |
-          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
-            [[ "$ENABLED" == true ]] || exit 0
-            api="repos/$GITHUB_REPOSITORY/deployments"
-            id=$(gh api "$api?environment=github-pages&sha=$GITHUB_SHA&per_page=1" --jq '.[0].id // empty')
-            if [[ -n "$id" ]]; then
-              state=$(gh api "$api/$id/statuses" --jq '.[0].state // empty')
-              [[ "$state" != success ]] || exit 0
-            fi
-          fi
-          echo 'publish=true' >> "$GITHUB_OUTPUT"
   publish:
-    needs: check
-    if: needs.check.outputs.publish == 'true' && github.ref_name == github.event.repository.default_branch
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     environment:
       name: github-pages

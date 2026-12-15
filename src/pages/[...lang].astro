@@ -27,7 +27,6 @@ const p = profile;
   <body id="home">
     <div id="site" set:html={html} />
     <script>
-      import { refresh } from "../refresh.js";
       function bind() {
         const nav = document.querySelector("nav")!,
           menu = document.querySelector("#menu")!;
@@ -75,7 +74,6 @@ const p = profile;
         highlight();
       }
       bind();
-      if (location.hostname === "ckh-ch.github.io") refresh(bind);
     </script></body
   >
 </html>
