@@ -5,6 +5,7 @@ on:
   schedule:
     - cron: '7,22,37,52 * * * *'
 permissions:
+  actions: read
   contents: read
   deployments: read
   pages: write
@@ -58,6 +59,20 @@ jobs:
         if: vars.PAGES_ENABLED == 'true'
         with:
           path: dist
+      - name: Wait for the uploaded site to appear in Actions
+        if: vars.PAGES_ENABLED == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for delay in 2 4 8 16 30; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+              --jq '.artifacts[] | select(.name == "github-pages" and .expired == false) | .id' | grep -q '[0-9]'; then
+              exit 0
+            fi
+            sleep "$delay"
+          done
+          echo "::error::The uploaded github-pages artifact is unavailable"
+          exit 1
       - uses: actions/deploy-pages@v4
         if: vars.PAGES_ENABLED == 'true'
         id: deploy
