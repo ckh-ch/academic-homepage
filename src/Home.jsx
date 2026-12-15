@@ -43,6 +43,18 @@ export function Home({ data, en, page }) {
   const link = (key) =>
     archive(key) ? route(key) : (page ? route("") : "") + "#" + key;
   const sample = p.sample && <small>{t("示例资料", "Sample profile")}</small>;
+  function entryTitle(item, id) {
+    const href =
+      id === "papers" ? url(item.paper) || url(item.pdf) : url(item.link);
+    const title = tr(item, "title");
+    return href ? (
+      <a href={href} target="_blank" rel="noopener noreferrer">
+        {title} ↗
+      </a>
+    ) : (
+      <strong>{title}</strong>
+    );
+  }
   const entry = (item, id) => (
     <article>
       {id === "news" && (
@@ -68,11 +80,7 @@ export function Home({ data, en, page }) {
         ))}
       <div>
         {id === "awards" && <time>{item.year}　</time>}
-        {url(item.link) ? (
-          <a href={url(item.link)}>{tr(item, "title")} ↗</a>
-        ) : (
-          <strong>{tr(item, "title")}</strong>
-        )}
+        {entryTitle(item, id)}
         {id === "papers" && (
           <p>
             {item.authors} · <em>{item.venue}</em>
@@ -93,7 +101,12 @@ export function Home({ data, en, page }) {
         ].map(
           ([k, label]) =>
             url(item[k]) && (
-              <a class="resource" href={url(item[k])}>
+              <a
+                class="resource"
+                href={url(item[k])}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {label} ↗
               </a>
             ),
