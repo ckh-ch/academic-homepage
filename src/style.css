@@ -276,8 +276,9 @@ article img {
   grid-template-columns: repeat(4, 1fr);
 }
 #team img {
-  aspect-ratio: 1;
-  object-fit: cover;
+  max-height: 280px;
+  object-fit: contain;
+  background: #f4f8fc;
 }
 .group {
   color: var(--blue);
@@ -408,13 +409,6 @@ footer a {
     grid-template-columns: 1fr;
     gap: 14px;
   }
-  #team article {
-    display: flex;
-    align-items: center;
-  }
-  #team img {
-    width: 95px;
-  }
   #demos article {
     display: block;
   }
@@ -496,13 +490,23 @@ summary:hover {
   font-size: 15px;
   margin-bottom: 0;
 }
-#team article {
-  display: flex;
-  align-items: center;
+#team .entries {
+  align-items: start;
 }
-#team img {
-  width: 35%;
-  max-width: 110px;
+.member-photo {
+  display: block;
+  cursor: zoom-in;
+  text-align: center;
+}
+.member-photo span {
+  display: block;
+  padding: 8px;
+  font-size: 15px;
+  color: var(--blue);
+  background: #edf5fd;
+}
+.member-photo:focus-visible {
+  outline-offset: -3px;
 }
 #team article div {
   padding: 16px;

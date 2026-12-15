@@ -51,9 +51,21 @@ export function Home({ data, en, page }) {
           <b>{tr(item, "tag")}</b>
         </>
       )}
-      {url(item.image) && (
-        <img loading="lazy" src={url(item.image)} alt={tr(item, "title")} />
-      )}
+      {url(item.image) &&
+        (id === "team" ? (
+          <a
+            class="member-photo"
+            href={url(item.image)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${tr(item, "title")} · ${t("在新标签页查看原图", "Open full image in a new tab")}`}
+          >
+            <img loading="lazy" src={url(item.image)} alt={tr(item, "title")} />
+            <span>{t("查看原图", "Full image")} ↗</span>
+          </a>
+        ) : (
+          <img loading="lazy" src={url(item.image)} alt={tr(item, "title")} />
+        ))}
       <div>
         {id === "awards" && <time>{item.year}　</time>}
         {url(item.link) ? (
