@@ -1,4 +1,7 @@
 :root {
+  color-scheme: light;
+  --surface: #fff;
+  --ink: #202631;
   --blue: #145eb4;
   --muted: #566477;
   --line: #e2e7ee;
@@ -7,10 +10,48 @@
     16px/1.75 system-ui,
     "Microsoft YaHei",
     sans-serif;
-  color: #202631;
+  color: var(--ink);
+  background: var(--surface);
   overflow-wrap: anywhere;
   scroll-padding-top: 68px;
 }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #121820;
+  --ink: #e4eaf2;
+  --blue: #8ec3ff;
+  --muted: #afbdcf;
+  --line: #323e50;
+  --soft: #202d3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --surface: #121820;
+    --ink: #e4eaf2;
+    --blue: #8ec3ff;
+    --muted: #afbdcf;
+    --line: #323e50;
+    --soft: #202d3d;
+  }
+}
+#theme {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  font:
+    24px/1 "Segoe UI Symbol",
+    sans-serif;
+  color: var(--ink);
+}
+#theme:hover {
+  background: var(--soft);
+  color: var(--blue);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -49,7 +90,7 @@ button {
 header {
   position: sticky;
   top: 0;
-  background: #fffffff5;
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
   z-index: 2;
 }
@@ -90,7 +131,7 @@ nav a.active,
   right: 0;
   top: 38px;
   min-width: 150px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: 0 8px 25px #16335312;
   padding: 8px;
@@ -220,7 +261,7 @@ p {
 }
 em {
   font-style: normal;
-  color: #303b4b;
+  color: var(--ink);
   font-weight: 550;
 }
 .resource {
@@ -261,7 +302,7 @@ section summary {
 #research .preview {
   height: 125px;
   margin-bottom: 10px;
-  background: #fafbfd;
+  background: var(--soft);
 }
 #research p {
   line-height: 1.6;
@@ -284,7 +325,7 @@ time {
 #news b {
   font-size: 13px;
   white-space: nowrap;
-  color: #375f86;
+  color: var(--blue);
   background: var(--soft);
   padding: 0 7px;
   font-weight: 500;
@@ -343,7 +384,7 @@ footer {
     top: 100%;
     left: 0;
     width: 100%;
-    background: white;
+    background: var(--surface);
     border-bottom: 1px solid var(--line);
     padding: 12px 5%;
     max-height: 75vh;

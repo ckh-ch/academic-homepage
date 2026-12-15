@@ -185,6 +185,14 @@ export function Home({ data, en, page }) {
             {t("EN", "中文")}
           </a>
           <button
+            id="theme"
+            type="button"
+            aria-label={t("切换暗夜模式", "Toggle dark mode")}
+            title={t("切换暗夜模式", "Toggle dark mode")}
+          >
+            <span aria-hidden="true">☾</span>
+          </button>
+          <button
             id="menu"
             aria-label={t("导航", "Navigation")}
             aria-controls="links"

@@ -32,7 +32,17 @@ const p = profile;
     ><meta charset="utf-8" /><meta
       name="viewport"
       content="width=device-width,initial-scale=1"
-    /><title>
+    />
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem("academic-theme");
+        if (saved === "dark" || saved === "light")
+          document.documentElement.dataset.theme = saved;
+      } catch {
+        /* Follow the system preference. */
+      }
+    </script>
+    <title>
       {tr(p, "name")} · {
         page ? titles[page][Number(en)] : t("个人学术主页", "Academic Homepage")
       }
@@ -71,6 +81,28 @@ const p = profile;
       });
       const lang = document.querySelector<HTMLAnchorElement>("#lang")!;
       lang.addEventListener("click", () => (lang.hash = location.hash));
+      const theme = document.querySelector<HTMLButtonElement>("#theme")!;
+      const system = matchMedia("(prefers-color-scheme: dark)");
+      const root = document.documentElement;
+      function syncTheme() {
+        const dark =
+          root.dataset.theme === "dark" ||
+          (!root.dataset.theme && system.matches);
+        theme.setAttribute("aria-pressed", String(dark));
+        theme.querySelector("span")!.textContent = dark ? "☀" : "☾";
+      }
+      syncTheme();
+      system.addEventListener("change", syncTheme);
+      theme.addEventListener("click", () => {
+        root.dataset.theme =
+          theme.getAttribute("aria-pressed") === "true" ? "light" : "dark";
+        syncTheme();
+        try {
+          localStorage.setItem("academic-theme", root.dataset.theme);
+        } catch {
+          /* Storage may be disabled. */
+        }
+      });
       if (!document.querySelector("main")?.dataset.page) {
         const sections = [...document.querySelectorAll("section")];
         function highlight() {
@@ -100,5 +132,6 @@ const p = profile;
         window.addEventListener("hashchange", highlight);
         highlight();
       }
-    </script></body>
+    </script></body
+  >
 </html>
